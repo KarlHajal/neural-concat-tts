@@ -1,0 +1,45 @@
+# Single-speaker preset (pair with `neural-concat-tts train-prosody` for lowest WER and highest UTMOS).
+
+selector:
+  mode: half_phone
+  max_candidates: 64
+  top_beam: 32
+
+target_weights:
+  phone_mismatch: 100.0
+  left_phone: 2.5
+  right_phone: 2.5
+  left2_phone: 0.5
+  right2_phone: 0.5
+  stress: 1.2
+  word_position: 0.8
+  phrase_position: 0.8
+  break_after: 1.5
+  duration_z: 0.3
+  pred_duration_z: 0.5
+  pred_log_f0: 1.0
+  pred_log_energy: 0.2
+
+join_weights:
+  ssl_continuation: 0.5
+  ssl_direct: 2.5
+  f0_continuity: 0.6
+  voicing_mismatch: 0.8
+  energy_continuity: 0.3
+  boundary_type_penalty: 0.5
+  unstable_midpoint_penalty: 1.5
+
+stitching:
+  splice_search_radius: 1
+  crossfade_frames: 1
+
+knn_vc:
+  enabled: true
+  topk: 4
+  weighted_average: false
+  context_window: 3
+  interpolation_rate: 1.0
+
+vocoder:
+  name: hifigan_wavlm_l6
+  sample_rate: 16000

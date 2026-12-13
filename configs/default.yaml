@@ -1,0 +1,45 @@
+# Default configuration (best zero-shot multi-speaker balance: higher contiguous spans).
+
+selector:
+  mode: half_phone          # "half_phone" or "diphone"
+  max_candidates: 64        # Per-slot candidate beam after target-cost pre-filtering
+  top_beam: 32              # Viterbi beam width (0 disables pruning beyond max_candidates)
+
+target_weights:
+  phone_mismatch: 100.0
+  left_phone: 2.5
+  right_phone: 2.5
+  left2_phone: 0.5
+  right2_phone: 0.5
+  stress: 1.2
+  word_position: 0.8
+  phrase_position: 0.8
+  break_after: 1.5
+  duration_z: 0.3
+  pred_duration_z: 0.5
+  pred_log_f0: 1.0
+  pred_log_energy: 0.2
+
+join_weights:
+  ssl_continuation: 4.0     # Bidirectional WavLM continuation cosine distance (best zero-shot WER)
+  ssl_direct: 1.0           # Direct boundary-frame WavLM cosine distance
+  f0_continuity: 0.6        # Log-F0 discontinuity across voiced joins
+  voicing_mismatch: 0.8     # Voiced/unvoiced mismatch at non-silence joins
+  energy_continuity: 0.3    # Log-RMS energy jump across joins
+  boundary_type_penalty: 0.5
+  unstable_midpoint_penalty: 1.5
+
+stitching:
+  splice_search_radius: 1   # +/- frames searched around non-contiguous joins
+  crossfade_frames: 1       # Duration-preserving raised-cosine blend at joins only
+
+knn_vc:
+  enabled: true
+  topk: 4
+  weighted_average: false
+  context_window: 1         # 1 = best for zero-shot cross-speaker; 3 = smoother single-speaker
+  interpolation_rate: 1.0
+
+vocoder:
+  name: hifigan_wavlm_l6
+  sample_rate: 16000

@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+.venv/
+
+# Data, checkpoints, and outputs
+data/
+databases/
+checkpoints/
+outputs/
+*.wav
+*.flac
+!space/examples/*.flac
+*.mp3
+*.pt
+*.pth
+*.npy
+*.npz
+*.safetensors
+
+# Slurm and logs
+slurm_out/
+*.out
+*.err
+*.log
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
