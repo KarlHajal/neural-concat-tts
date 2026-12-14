@@ -598,8 +598,10 @@ def _expand_bare_version(match: re.Match[str]) -> str:
 
 def _expand_alnum_code(match: re.Match[str]) -> str:
     token = match.group(0)
-    out: list[str] = []
-    for part in token.split("-"):
+    parts = token.split("-")
+    group_texts: list[str] = []
+    for part in parts:
+        out: list[str] = []
         for run in re.findall(r"[A-Za-z]+|\d+", part):
             if run.isalpha():
                 # Spell short letter codes (AB, BA, KT); keep 4+ letter words (SAVE, FREE).
@@ -612,15 +614,19 @@ def _expand_alnum_code(match: re.Match[str]) -> str:
                 if (
                     len(run) == 4
                     and 1900 <= val <= 2099
-                    and len(token.split("-")) == 2
-                    and any(len(p) >= 4 and p.isalpha() for p in token.split("-"))
+                    and len(parts) == 2
+                    and any(len(p) >= 4 and p.isalpha() for p in parts)
                 ):
                     out.append(_year_to_words(val))
                 elif len(run) <= 2 and not run.startswith("0"):
                     out.append(int_to_words(val))
                 else:
                     out.append(_digits_to_words(run))
-    return " ".join(out)
+        group_texts.append(" ".join(out))
+    # Keep 2-part word+number promo codes fluid ("SAVE twenty"); pause between code groups.
+    if len(parts) == 2 and len(parts[0]) >= 4 and parts[0].isalpha():
+        return " ".join(group_texts)
+    return ", ".join(group_texts)
 
 
 def _expand_short_alnum(match: re.Match[str]) -> str:
@@ -638,11 +644,23 @@ def _expand_short_alnum(match: re.Match[str]) -> str:
     return " ".join(out)
 
 
+def _grouped_digits_to_words(raw: str) -> str:
+    """Spell digit groups with comma pauses between explicit or 4-digit chunks."""
+    groups = re.findall(r"\d+", raw)
+    if len(groups) > 1:
+        return ", ".join(_digits_to_words(g) for g in groups)
+    digits = groups[0] if groups else ""
+    if len(digits) >= 7:
+        split_at = len(digits) // 2
+        return f"{_digits_to_words(digits[:split_at])}, {_digits_to_words(digits[split_at:])}"
+    return _digits_to_words(digits)
+
+
 def _expand_hash_number(match: re.Match[str]) -> str:
     raw = match.group(1)
     digits_only = raw.replace("-", "")
     if "-" in raw or len(digits_only) >= 4:
-        return f"number {_digits_to_words(raw)}"
+        return f"number {_grouped_digits_to_words(raw)}"
     return f"number {int_to_words(int(raw))}"
 
 
@@ -684,11 +702,11 @@ def _expand_ordinal(match: re.Match[str]) -> str:
 
 
 def _expand_phone_or_long_digits(match: re.Match[str]) -> str:
-    return _digits_to_words(match.group(0))
+    return _grouped_digits_to_words(match.group(0))
 
 
 def _expand_intl_phone(match: re.Match[str]) -> str:
-    return f"plus {_digits_to_words(match.group(0))}"
+    return f"plus {_grouped_digits_to_words(match.group(0))}"
 
 
 def _expand_decade(match: re.Match[str]) -> str:
@@ -780,7 +798,7 @@ def normalize_text(text: str) -> str:
     s = s.replace("°", " degrees ")
     s = re.sub(
         r"(?:\b(US|CA|AU|NZ|HK|S))?([$€£¥])(\d[\d,]*(?:\.\d+)?)"
-        r"(?:(?:\s*(bn|mn|trillion|billion|million|thousand)\b)|([KMBTk])\b)?",
+        r"(?:(?:\s*(bn|mn|trillion|billion|million|thousand)\b)|([KMBTkmbt])\b)?",
         _expand_currency,
         s,
     )
@@ -915,13 +933,21 @@ def normalize_text(text: str) -> str:
         s,
     )
 
-    # Time ranges (12:00-14:00), clock times (07:05, 14:30, 22:00), compact meridiem (8am, 3 p.m.).
+    # Time ranges (12:00-14:00), clock times (07:05, 14:30, 22:00), ratios (16:9, 1:25,000).
     s = re.sub(r"\b(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\b", _expand_time_range, s)
     s = re.sub(
-        r"\b(\d{1,2}):(\d{2})(?:\s*(a\.m\.|p\.m\.|am|pm))?(?!\w)",
+        r"\b(\d{1,2}):(\d{2})(?:\s*(a\.m\.|p\.m\.|am|pm))?(?![\w,])",
         _expand_time,
         s,
         flags=re.IGNORECASE,
+    )
+    s = re.sub(
+        r"\b(\d{1,3}):(\d{1,3}(?:,\d{3})+|\d{1,6})\b",
+        lambda m: (
+            f"{_expand_number_str(m.group(1), allow_year=False)} to "
+            f"{_expand_number_str(m.group(2), allow_year=False)}"
+        ),
+        s,
     )
     s = re.sub(
         r"\b(1[0-2]|0?[1-9])\s*(a\.m\.|p\.m\.|am|pm)(?!\w)",

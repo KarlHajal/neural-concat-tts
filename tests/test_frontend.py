@@ -27,13 +27,15 @@ def test_normalize_text_numbers_and_abbreviations():
 def test_normalize_text_structured_entities():
     assert "minus three point five degrees celsius" in normalize_text("The temperature is -3.5°C.")
     assert "nine to five" in normalize_text("We are open 9-5, Monday to Friday.")
-    assert "A B four four seven one Z" in normalize_text("Booking AB-4471-Z.")
+    assert "A B, four four seven one, Z" in normalize_text("Booking AB-4471-Z.")
     assert "fourteenth of march twenty twenty six" in normalize_text("On 14/03/2026 at 10:00.")
     assert "ten o'clock" in normalize_text("On 14/03/2026 at 10:00.")
     assert "seven oh five" in normalize_text("Train leaves at 07:05 from gate B12.")
     assert "B twelve" in normalize_text("Train leaves at 07:05 from gate B12.")
-    assert "four eight two one three nine zero seven" in normalize_text("Order 48213907.")
-    assert "zero two zero" in normalize_text("Call 020 7946 0018.")
+    assert "four eight two one, three nine zero seven" in normalize_text("Order 48213907.")
+    assert "zero two zero, seven nine four six, zero zero one eight" in normalize_text(
+        "Call 020 7946 0018."
+    )
     assert "V three dot P D F" in normalize_text("File report_final_v3.pdf.")
     assert "gradium dot S H slash docs" in normalize_text("Go to gradium.sh/docs.")
     assert "V two point four point one" in normalize_text("Update to v2.4.1.")
@@ -120,13 +122,22 @@ def test_normalize_text_extended_english_entities():
         "The driver version is five three five point one two nine point zero three."
     )
     assert normalize_text("His direct line is +44 7700 900 456.") == (
-        "His direct line is plus four four seven seven zero zero nine zero zero four five six."
+        "His direct line is plus four four, seven seven zero zero, nine zero zero, four five six."
     )
     assert normalize_text("Reach him at +1 (415) 555-0132.") == (
-        "Reach him at plus one four one five five five five zero one three two."
+        "Reach him at plus one, four one five, five five five, zero one three two."
     )
     assert normalize_text("The delivery note is 71 002 4489.") == (
-        "The delivery note is seven one zero zero two four four eight nine."
+        "The delivery note is seven one, zero zero two, four four eight nine."
+    )
+    assert normalize_text("The house sold for £3.2m.") == (
+        "The house sold for three point two million pounds."
+    )
+    assert normalize_text("The ratio is 16:9 and the scale is 1:25,000.") == (
+        "The ratio is sixteen to nine and the scale is one to twenty five thousand."
+    )
+    assert normalize_text("A 3:1 mix with 4:3 aspect ratio.") == (
+        "A three to one mix with four to three aspect ratio."
     )
     assert normalize_text("Dock no. 5 is for pickups.") == "Dock number five is for pickups."
     assert normalize_text("Visit www.example.org/help to reset it.") == (
