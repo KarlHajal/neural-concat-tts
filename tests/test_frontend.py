@@ -50,6 +50,93 @@ def test_normalize_text_structured_entities():
     assert "SAVE twenty" in normalize_text("Use promo code SAVE-20 at checkout.")
 
 
+def test_normalize_text_extended_english_entities():
+    assert normalize_text("Revenue hit $2.3B in the quarter.") == (
+        "Revenue hit two point three billion dollars in the quarter."
+    )
+    assert normalize_text("The budget is US$4.2 million.") == (
+        "The budget is four point two million U S dollars."
+    )
+    assert normalize_text("We raised €3.5bn last year.") == (
+        "We raised three point five billion euros last year."
+    )
+    assert normalize_text("She earns $85k a year.") == (
+        "She earns eighty five thousand dollars a year."
+    )
+    assert normalize_text("It costs 50¢ per item.") == "It costs fifty cents per item."
+    assert normalize_text("Your last login was 2026-10-11.") == (
+        "Your last login was october eleventh twenty twenty six."
+    )
+    assert normalize_text("The deadline is 15.11.2026.") == (
+        "The deadline is the fifteenth of november twenty twenty six."
+    )
+    assert normalize_text("Only 1/4 of the seats are left.") == (
+        "Only one quarter of the seats are left."
+    )
+    assert normalize_text("Add 1½ cups of flour.") == "Add one and a half cups of flour."
+    assert normalize_text("Shipped on 09/10/2026, arriving 12/10.") == (
+        "Shipped on the ninth of october twenty twenty six, arriving the twelfth of october."
+    )
+    assert normalize_text("Lunch is served 12:00-14:00.") == (
+        "Lunch is served twelve hundred to fourteen hundred."
+    )
+    assert normalize_text("Your shift is 22:00 to 06:00.") == (
+        "Your shift is twenty two hundred to oh six hundred."
+    )
+    assert normalize_text("Delivery Mon.-Fri., 8am to 6pm.") == (
+        "Delivery Monday to Friday, eight a m to six p m."
+    )
+    assert normalize_text("Check-in is after 3 p.m.") == "Check in is after three p m."
+    assert normalize_text("Keep it ≤ 5 kg.") == "Keep it less than or equal to five kilograms."
+    assert normalize_text("7 − 3 = 4, as expected.") == (
+        "seven minus three equals four, as expected."
+    )
+    assert normalize_text("The sum 12 + 8 = 20 is correct.") == (
+        "The sum twelve plus eight equals twenty is correct."
+    )
+    assert normalize_text("Divide 48 ÷ 6 to get 8.") == (
+        "Divide forty eight divided by six to get eight."
+    )
+    assert normalize_text("The garden is 120 m².") == (
+        "The garden is one hundred twenty square meters."
+    )
+    assert normalize_text("The battery is 5,000 mAh.") == (
+        "The battery is five thousand milliamp hours."
+    )
+    assert normalize_text("The speed limit is 80-100 km/h.") == (
+        "The speed limit is eighty to one hundred kilometers per hour."
+    )
+    assert normalize_text("ETA 10-15 min.") == "ETA ten to fifteen minutes."
+    assert normalize_text("It is 30 min. by bus.") == "It is thirty minutes by bus."
+    assert normalize_text("Use 2 tsp of salt.") == "Use two teaspoons of salt."
+    assert normalize_text("The plot is 0.4 ha.") == "The plot is zero point four hectares."
+    assert normalize_text("Louis XIV built Versailles.") == "Louis the fourteenth built Versailles."
+    assert normalize_text("Chapter IV is the hardest.") == "Chapter four is the hardest."
+    assert normalize_text("World War I and World War II.") == "World War one and World War two."
+    assert normalize_text("Her birthday is on 22 February.") == (
+        "Her birthday is on the twenty second of February."
+    )
+    assert normalize_text("The driver version is 535.129.03.") == (
+        "The driver version is five three five point one two nine point zero three."
+    )
+    assert normalize_text("His direct line is +44 7700 900 456.") == (
+        "His direct line is plus four four seven seven zero zero nine zero zero four five six."
+    )
+    assert normalize_text("Reach him at +1 (415) 555-0132.") == (
+        "Reach him at plus one four one five five five five zero one three two."
+    )
+    assert normalize_text("The delivery note is 71 002 4489.") == (
+        "The delivery note is seven one zero zero two four four eight nine."
+    )
+    assert normalize_text("Dock no. 5 is for pickups.") == "Dock number five is for pickups."
+    assert normalize_text("Visit www.example.org/help to reset it.") == (
+        "Visit www dot example dot org slash help to reset it."
+    )
+    assert normalize_text("Excavated in the 1920s with a 4x4.") == (
+        "Excavated in the nineteen twenties with a four by four."
+    )
+
+
 def test_phoneset_normalization_and_distance_properties():
     assert normalize_phone("AE1") == ("AE", 1)
     assert normalize_phone("ax") == ("AH", -1)

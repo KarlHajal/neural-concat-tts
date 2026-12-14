@@ -345,6 +345,7 @@ class EnglishG2P:
             ("vocoding", ["V", "OW0", "K", "OW1", "D", "IH0", "NG"]),
             ("wavlm", ["W", "EY1", "V", "EH2", "L", "EH1", "M"]),
             ("librispeech", ["L", "IY1", "B", "R", "IH0", "S", "P", "IY2", "CH"]),
+            ("nginx", ["EH1", "N", "JH", "IH0", "N", "EH2", "K", "S"]),
         ):
             self._lexicon.setdefault(word, [normalize_phone(p) for p in phones])
         if custom_lexicon:
